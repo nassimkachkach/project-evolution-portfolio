@@ -1,10 +1,10 @@
 ﻿using Milestone03_LayeredConsole.Data;
+using Milestone03_LayeredConsole.Presentation;
 using Milestone03_LayeredConsole.Services;
 
-// Milestone 03 - Layered Console Application (Day 5)
-// Today only the data layer and the service layer are ready.
-// This small check creates the objects to show that the layers fit together.
-// The console menus (presentation layer) are added next.
+// Milestone 03 - Layered Multi-user Console Application
+// Program.cs only builds the layers and connects them:
+//   Presentation (ConsoleApp) -> Services (AuthService, TaskService) -> Data (repositories)
 
 IUserRepository userRepository = new JsonUserRepository("users.json");
 ITaskRepository taskRepository = new JsonTaskRepository("tasks.json");
@@ -12,4 +12,5 @@ ITaskRepository taskRepository = new JsonTaskRepository("tasks.json");
 AuthService authService = new AuthService(userRepository);
 TaskService taskService = new TaskService(taskRepository, authService);
 
-Console.WriteLine("Layers created. Logged in: " + authService.IsLoggedIn);
+ConsoleApp app = new ConsoleApp(authService, taskService);
+app.Run();
