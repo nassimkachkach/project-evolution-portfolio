@@ -1,6 +1,65 @@
-@Milestone05_WebAPI_HostAddress = http://localhost:5150
+### Example requests. In Visual Studio / VS Code (REST Client) click "Send Request".
+@baseUrl = http://localhost:5150
 
-GET {{Milestone05_WebAPI_HostAddress}}/weatherforecast/
-Accept: application/json
+### List all users
+GET {{baseUrl}}/api/users
 
-###
+### Register a new user -> 201 Created (409 Conflict if the name is taken)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "secret1"
+}
+
+### Create a task for user 1 -> 201 Created
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "title": "Finish the Web API milestone",
+  "description": "Add PATCH and README",
+  "priority": "High"
+}
+
+### Invalid task (title too short, user does not exist) -> 400 Bad Request
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "userId": 99,
+  "title": "x"
+}
+
+### All tasks
+GET {{baseUrl}}/api/tasks
+
+### Only tasks of user 1
+GET {{baseUrl}}/api/users/1/tasks
+
+### One task -> 200 OK or 404 Not Found
+GET {{baseUrl}}/api/tasks/1
+
+### Replace a task -> 200 OK
+PUT {{baseUrl}}/api/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Finish the Web API milestone",
+  "description": "Updated with PUT",
+  "priority": "Medium",
+  "isDone": false
+}
+
+### Mark as done -> 200 OK
+PATCH {{baseUrl}}/api/tasks/1/status
+Content-Type: application/json
+
+{
+  "isDone": true
+}
+
+### Delete -> 204 No Content (404 if it does not exist)
+DELETE {{baseUrl}}/api/tasks/1

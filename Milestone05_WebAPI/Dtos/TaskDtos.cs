@@ -66,3 +66,11 @@ public class UpdateTaskDto
 
     public bool IsDone { get; set; }
 }
+
+// Body of PATCH /api/tasks/{id}/status (changes only one field)
+public class UpdateTaskStatusDto
+{
+    // bool? + [Required] means the client must send true or false explicitly.
+    [Required]
+    public bool? IsDone { get; set; }
+}

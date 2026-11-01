@@ -88,6 +88,22 @@ public class TasksController : ControllerBase
         return Ok(TaskDto.FromModel(task));
     }
 
+    // PATCH /api/tasks/5/status   (only marks the task as done / not done)
+    [HttpPatch("{id}/status")]
+    public ActionResult<TaskDto> UpdateStatus(int id, UpdateTaskStatusDto dto)
+    {
+        TaskItem? task = _tasks.GetById(id);
+        if (task == null)
+        {
+            return NotFound();
+        }
+
+        task.IsDone = dto.IsDone!.Value;
+        _tasks.Update(task);
+
+        return Ok(TaskDto.FromModel(task));
+    }
+
     // DELETE /api/tasks/5
     [HttpDelete("{id}")]
     public IActionResult Delete(int id)

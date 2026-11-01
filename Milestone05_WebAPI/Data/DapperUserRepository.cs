@@ -15,6 +15,12 @@ public class DapperUserRepository : IUserRepository
         _database = database;
     }
 
+    public List<User> GetAll()
+    {
+        using SqliteConnection connection = _database.CreateConnection();
+        return connection.Query<User>("SELECT Id, Username, PasswordHash, CreatedAt FROM Users ORDER BY Id").ToList();
+    }
+
     public User? GetById(int id)
     {
         using SqliteConnection connection = _database.CreateConnection();
