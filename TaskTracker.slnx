@@ -4,4 +4,5 @@
   <Project Path="Milestone03_LayeredConsole/Milestone03_LayeredConsole.csproj" />
   <Project Path="Milestone04_Database/Milestone04_Database.csproj" />
   <Project Path="Milestone05_WebAPI/Milestone05_WebAPI.csproj" />
+  <Project Path="FinalProject/FinalProject.csproj" />
 </Solution>
