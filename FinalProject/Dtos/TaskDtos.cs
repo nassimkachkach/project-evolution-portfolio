@@ -81,6 +81,45 @@ public class UpdateTaskDto
     public bool? IsDone { get; set; }
 }
 
+// Query string of GET /api/tasks, for example:
+// /api/tasks?search=report&isDone=false&priority=High&sortBy=dueDate&sortDirection=asc&page=1&pageSize=5
+public class TaskQueryDto
+{
+    // Searches in the title and the description.
+    [StringLength(100)]
+    public string? Search { get; set; }
+
+    // Filters (all optional, they can be combined).
+    public bool? IsDone { get; set; }
+    public Priority? Priority { get; set; }
+
+    [Range(1, int.MaxValue)]
+    public int? CategoryId { get; set; }
+
+    public bool? Overdue { get; set; }
+
+    // Sorting: createdAt, dueDate, priority or title; asc or desc.
+    public string SortBy { get; set; } = "createdAt";
+    public string SortDirection { get; set; } = "desc";
+
+    // Pagination.
+    [Range(1, 100000)]
+    public int Page { get; set; } = 1;
+
+    [Range(1, 50)]
+    public int PageSize { get; set; } = 10;
+}
+
+// One page of results + the information a client needs to show page numbers.
+public class PagedResult<T>
+{
+    public List<T> Items { get; set; } = new();
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+    public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
+}
+
 // Body of PATCH /api/tasks/{id}/status (changes only one field)
 public class UpdateTaskStatusDto
 {

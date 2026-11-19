@@ -7,7 +7,7 @@ namespace FinalProject.Services;
 
 public interface ITaskService
 {
-    Task<List<TaskDto>> GetMyTasksAsync();
+    Task<PagedResult<TaskDto>> GetMyTasksAsync(TaskQueryDto query);
     Task<TaskDto> GetByIdAsync(int id);
     Task<TaskDto> CreateAsync(CreateTaskDto dto);
     Task<TaskDto> UpdateAsync(int id, UpdateTaskDto dto);
@@ -34,10 +34,33 @@ public class TaskService : ITaskService
 
     private static DateOnly Today => DateOnly.FromDateTime(DateTime.Today);
 
-    public async Task<List<TaskDto>> GetMyTasksAsync()
+    private static readonly string[] AllowedSortBy = { "createdat", "duedate", "priority", "title" };
+    private static readonly string[] AllowedSortDirection = { "asc", "desc" };
+
+    public async Task<PagedResult<TaskDto>> GetMyTasksAsync(TaskQueryDto query)
     {
-        List<TaskItem> tasks = await _tasks.GetForUserAsync(_currentUser.UserId);
-        return tasks.Select(t => TaskDto.FromEntity(t, Today)).ToList();
+        query.SortBy = query.SortBy.Trim().ToLowerInvariant();
+        query.SortDirection = query.SortDirection.Trim().ToLowerInvariant();
+
+        if (!AllowedSortBy.Contains(query.SortBy))
+        {
+            throw new ValidationException(nameof(query.SortBy), "SortBy must be createdAt, dueDate, priority or title.");
+        }
+
+        if (!AllowedSortDirection.Contains(query.SortDirection))
+        {
+            throw new ValidationException(nameof(query.SortDirection), "SortDirection must be asc or desc.");
+        }
+
+        (List<TaskItem> items, int totalCount) = await _tasks.GetPageForUserAsync(_currentUser.UserId, query, Today);
+
+        return new PagedResult<TaskDto>
+        {
+            Items = items.Select(t => TaskDto.FromEntity(t, Today)).ToList(),
+            Page = query.Page,
+            PageSize = query.PageSize,
+            TotalCount = totalCount
+        };
     }
 
     public async Task<TaskDto> GetByIdAsync(int id)

@@ -25,12 +25,14 @@ public class TasksController : ControllerBase
         _taskService = taskService;
     }
 
-    /// <summary>Lists my tasks.</summary>
+    /// <summary>Lists my tasks with search, filters, sorting and pagination.</summary>
+    /// <remarks>Example: /api/tasks?search=report&amp;isDone=false&amp;sortBy=dueDate&amp;sortDirection=asc&amp;page=1&amp;pageSize=5</remarks>
     [HttpGet]
-    [ProducesResponseType<List<TaskDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<TaskDto>>> GetMine()
+    [ProducesResponseType<PagedResult<TaskDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<TaskDto>>> GetMine([FromQuery] TaskQueryDto query)
     {
-        return Ok(await _taskService.GetMyTasksAsync());
+        return Ok(await _taskService.GetMyTasksAsync(query));
     }
 
     /// <summary>Returns one of my tasks.</summary>

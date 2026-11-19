@@ -24,6 +24,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ITaskRepository, TaskRepository>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IReportRepository, ReportRepository>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
@@ -32,6 +33,7 @@ builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // 3. Authentication with JWT tokens + authorization ([Authorize], roles).
 JwtSettings jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
@@ -103,11 +105,18 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Apply the EF Core migrations when the API starts (creates the database the first time).
+// Apply the EF Core migrations when the API starts (creates the database the first time)
+// and add the sample users, categories and tasks if the database is empty.
 using (IServiceScope scope = app.Services.CreateScope())
 {
     AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
+
+    if (app.Configuration.GetValue<bool>("SeedSampleData"))
+    {
+        IPasswordHasher passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
+        await DataSeeder.SeedAsync(db, passwordHasher);
+    }
 }
 
 app.UseExceptionHandler();
