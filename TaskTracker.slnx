@@ -5,4 +5,5 @@
   <Project Path="Milestone04_Database/Milestone04_Database.csproj" />
   <Project Path="Milestone05_WebAPI/Milestone05_WebAPI.csproj" />
   <Project Path="FinalProject/FinalProject.csproj" />
+  <Project Path="FinalProject.Tests/FinalProject.Tests.csproj" />
 </Solution>
