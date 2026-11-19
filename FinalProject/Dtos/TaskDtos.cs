@@ -82,7 +82,7 @@ public class UpdateTaskDto
 }
 
 // Query string of GET /api/tasks, for example:
-// /api/tasks?search=report&isDone=false&priority=High&sortBy=dueDate&sortDirection=asc&page=1&pageSize=5
+// /api/tasks?search=project&isDone=false&priority=High&sortBy=dueDate&sortDirection=asc&page=1&pageSize=5
 public class TaskQueryDto
 {
     // Searches in the title and the description.

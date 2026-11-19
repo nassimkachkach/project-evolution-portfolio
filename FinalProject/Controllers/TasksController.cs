@@ -26,7 +26,7 @@ public class TasksController : ControllerBase
     }
 
     /// <summary>Lists my tasks with search, filters, sorting and pagination.</summary>
-    /// <remarks>Example: /api/tasks?search=report&amp;isDone=false&amp;sortBy=dueDate&amp;sortDirection=asc&amp;page=1&amp;pageSize=5</remarks>
+    /// <remarks>Example: /api/tasks?search=project&amp;isDone=false&amp;sortBy=dueDate&amp;sortDirection=asc&amp;page=1&amp;pageSize=5</remarks>
     [HttpGet]
     [ProducesResponseType<PagedResult<TaskDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

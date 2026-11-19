@@ -7,7 +7,7 @@ namespace FinalProject.Data;
 // Fills an EMPTY database with realistic sample data, so the API can be demonstrated
 // right away. It runs at startup (see Program.cs) and does nothing if users already exist.
 //
-// Sample accounts (all with the password "Secret123"):
+// Sample accounts (all with the password "Secret123" - test data for the local demo only):
 //   admin  - role Admin, can open GET /api/reports/users
 //   alice  - role User, 3 categories and 9 tasks
 //   bob    - role User, 2 categories and 6 tasks
@@ -60,10 +60,26 @@ public static class DataSeeder
             NewTask(bob, null, "Fix bike tyre", "", Priority.High, today.AddDays(4), now.AddDays(-3))
         };
 
-        db.Users.AddRange(admin, alice, bob);
-        db.Categories.AddRange(school, home, work, sport, shopping);
-        db.Tasks.AddRange(tasks);
-        await db.SaveChangesAsync();
+        // Saved one by one, so the ids are always the same and the demo requests in
+        // FinalProject.http can use them: users 1-3, categories 1-5 (alice 1-3, bob 4-5),
+        // tasks 1-9 for alice and 10-15 for bob. (A batch insert does not keep the order.)
+        foreach (User user in new[] { admin, alice, bob })
+        {
+            db.Users.Add(user);
+            await db.SaveChangesAsync();
+        }
+
+        foreach (Category category in new[] { school, home, work, sport, shopping })
+        {
+            db.Categories.Add(category);
+            await db.SaveChangesAsync();
+        }
+
+        foreach (TaskItem task in tasks)
+        {
+            db.Tasks.Add(task);
+            await db.SaveChangesAsync();
+        }
     }
 
     private static User NewUser(string username, string role, DateTime createdAt, IPasswordHasher passwordHasher)
