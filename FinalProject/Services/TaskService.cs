@@ -39,8 +39,8 @@ public class TaskService : ITaskService
 
     public async Task<PagedResult<TaskDto>> GetMyTasksAsync(TaskQueryDto query)
     {
-        query.SortBy = query.SortBy.Trim().ToLowerInvariant();
-        query.SortDirection = query.SortDirection.Trim().ToLowerInvariant();
+        query.SortBy = string.IsNullOrWhiteSpace(query.SortBy) ? "createdat" : query.SortBy.Trim().ToLowerInvariant();
+        query.SortDirection = string.IsNullOrWhiteSpace(query.SortDirection) ? "desc" : query.SortDirection.Trim().ToLowerInvariant();
 
         if (!AllowedSortBy.Contains(query.SortBy))
         {

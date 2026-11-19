@@ -406,6 +406,9 @@ dotnet test FinalProject.Tests
 
 ### Defense walkthrough
 
+**Before the defense:** reset the database (commands in "Run" above), so `charlie` does not exist
+yet and the sample ids are 1-15 again. Then `dotnet run`.
+
 | # | What to show | How |
 |---|---|---|
 | 1 | The database | SQL Server Object Explorer -> `(localdb)\MSSQLLocalDB` -> `TaskTrackerFinal`: tables, keys, `__EFMigrationsHistory`; run `Sql/queries.sql` |

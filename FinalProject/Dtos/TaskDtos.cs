@@ -99,8 +99,9 @@ public class TaskQueryDto
     public bool? Overdue { get; set; }
 
     // Sorting: createdAt, dueDate, priority or title; asc or desc.
-    public string SortBy { get; set; } = "createdAt";
-    public string SortDirection { get; set; } = "desc";
+    // Empty or missing means createdAt / desc (newest first).
+    public string? SortBy { get; set; }
+    public string? SortDirection { get; set; }
 
     // Pagination.
     [Range(1, 100000)]
