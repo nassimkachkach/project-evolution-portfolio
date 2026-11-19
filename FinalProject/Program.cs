@@ -1,9 +1,12 @@
 using System.Text.Json.Serialization;
 using FinalProject.Data;
+using FinalProject.Exceptions;
+using FinalProject.Repositories;
+using FinalProject.Services;
 using Microsoft.EntityFrameworkCore;
 
 // Final Project - Task Tracker API
-// Milestone 05 + Entity Framework Core + SQL Server.
+// Client/Swagger -> Controllers -> Services -> Repositories -> EF Core -> SQL Server
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -11,12 +14,23 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("TaskTracker")));
 
-// 2. Controllers. Enums are sent as text ("High") instead of numbers.
+// 2. Dependency injection: every layer depends on interfaces, ASP.NET Core creates the classes.
+//    Scoped = one instance per HTTP request (the same lifetime as the DbContext).
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+
+builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+// 3. Error handling: exceptions from the services become ProblemDetails with the right status code.
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+// 4. Controllers. Enums are sent as text ("High") instead of numbers.
 builder.Services
     .AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// 3. Swagger / OpenAPI.
+// 5. Swagger / OpenAPI.
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -28,6 +42,9 @@ using (IServiceScope scope = app.Services.CreateScope())
     AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
 }
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();    // empty error answers (e.g. 404 for an unknown URL) also get a JSON body
 
 app.UseSwagger();
 app.UseSwaggerUI();
