@@ -20,6 +20,25 @@ public class RegisterDto
     // There is NO Role property: a client can never register itself as Admin.
 }
 
+// Body of POST /api/auth/login
+public class LoginDto
+{
+    [Required]
+    public string Username { get; set; } = "";
+
+    [Required]
+    public string Password { get; set; } = "";
+}
+
+// Answer of a successful login. The client sends Token in the header
+// "Authorization: Bearer <token>" with every protected request.
+public class AuthResponseDto
+{
+    public string Token { get; set; } = "";
+    public DateTime ExpiresAt { get; set; }
+    public UserDto User { get; set; } = new();
+}
+
 // What the API returns for a user. There is no PasswordHash here.
 public class UserDto
 {

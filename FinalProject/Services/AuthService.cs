@@ -8,6 +8,8 @@ namespace FinalProject.Services;
 public interface IAuthService
 {
     Task<UserDto> RegisterAsync(RegisterDto dto);
+    Task<AuthResponseDto> LoginAsync(LoginDto dto);
+    Task<UserDto> GetCurrentUserAsync();
 }
 
 // Register and login logic. Moved here from the controller of Milestone 05,
@@ -16,11 +18,19 @@ public class AuthService : IAuthService
 {
     private readonly IUserRepository _users;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly ITokenService _tokenService;
+    private readonly ICurrentUserService _currentUser;
 
-    public AuthService(IUserRepository users, IPasswordHasher passwordHasher)
+    public AuthService(
+        IUserRepository users,
+        IPasswordHasher passwordHasher,
+        ITokenService tokenService,
+        ICurrentUserService currentUser)
     {
         _users = users;
         _passwordHasher = passwordHasher;
+        _tokenService = tokenService;
+        _currentUser = currentUser;
     }
 
     public async Task<UserDto> RegisterAsync(RegisterDto dto)
@@ -47,6 +57,39 @@ public class AuthService : IAuthService
         };
 
         await _users.AddAsync(user);
+        return UserDto.FromEntity(user);
+    }
+
+    public async Task<AuthResponseDto> LoginAsync(LoginDto dto)
+    {
+        User? user = await _users.GetByUsernameAsync(dto.Username.Trim());
+
+        // Same message for "no such user" and "wrong password",
+        // so an attacker can not find out which usernames exist.
+        if (user == null || !_passwordHasher.Verify(dto.Password, user.PasswordHash))
+        {
+            throw new UnauthorizedException("Wrong username or password.");
+        }
+
+        JwtToken token = _tokenService.CreateToken(user);
+
+        return new AuthResponseDto
+        {
+            Token = token.Token,
+            ExpiresAt = token.ExpiresAt,
+            User = UserDto.FromEntity(user)
+        };
+    }
+
+    public async Task<UserDto> GetCurrentUserAsync()
+    {
+        User? user = await _users.GetByIdAsync(_currentUser.UserId);
+        if (user == null)
+        {
+            // The token is valid, but the account does not exist any more.
+            throw new UnauthorizedException("This account no longer exists.");
+        }
+
         return UserDto.FromEntity(user);
     }
 }
