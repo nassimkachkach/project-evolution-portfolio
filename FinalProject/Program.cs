@@ -22,12 +22,16 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // 2. Dependency injection: every layer depends on interfaces, ASP.NET Core creates the classes.
 //    Scoped = one instance per HTTP request (the same lifetime as the DbContext).
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ITaskRepository, TaskRepository>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 builder.Services.AddSingleton<ITokenService, JwtTokenService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<ITaskService, TaskService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 // 3. Authentication with JWT tokens + authorization ([Authorize], roles).
 JwtSettings jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
@@ -64,8 +68,9 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // 5. Controllers. Enums are sent as text ("High") instead of numbers.
+//    (Validation uses only the attributes we wrote, so a wrong JSON value gives one clear error.)
 builder.Services
-    .AddControllers()
+    .AddControllers(options => options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // 6. Swagger / OpenAPI with an "Authorize" button for the JWT token.
