@@ -1,0 +1,230 @@
+# Task Tracker - Final Project: example requests in the order of the defense.
+# Open in Visual Studio 2022 (17.12+) or VS Code with the "REST Client" extension
+# and click "Send Request" above each request. Start the API first (dotnet run).
+#
+# Sample accounts (created by DataSeeder): alice, bob, admin - password "Secret123".
+# alice owns tasks 1-9, bob owns tasks 10-15.
+
+@host = http://localhost:5160
+
+### ===== 3. Registration and login =====
+
+### Register a new user -> 201 Created
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "charlie",
+  "password": "Charl1e-pass"
+}
+
+### Register again with the same name -> 409 Conflict
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "charlie",
+  "password": "Another123"
+}
+
+### Wrong login -> 401 Unauthorized
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong-password1"
+}
+
+### Login as alice -> 200 OK with a JWT token
+# @name aliceLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "Secret123"
+}
+
+###
+@aliceToken = {{aliceLogin.response.body.$.token}}
+
+### ===== 4. Protected endpoint =====
+
+### Without a token -> 401 Unauthorized
+GET {{host}}/api/auth/me
+
+### With alice's token -> 200 OK (the current user)
+GET {{host}}/api/auth/me
+Authorization: Bearer {{aliceToken}}
+
+### ===== 5. CRUD on tasks =====
+
+### List my tasks (filter, sort, paging) -> 200 OK
+GET {{host}}/api/tasks?isDone=false&sortBy=dueDate&sortDirection=asc&page=1&pageSize=5
+Authorization: Bearer {{aliceToken}}
+
+### Search in title and description -> 200 OK
+GET {{host}}/api/tasks?search=project
+Authorization: Bearer {{aliceToken}}
+
+### Only overdue tasks -> 200 OK
+GET {{host}}/api/tasks?overdue=true
+Authorization: Bearer {{aliceToken}}
+
+### Create a task -> 201 Created (+ Location header)
+# @name createTask
+POST {{host}}/api/tasks
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "Practice the defense",
+  "description": "Run through all 9 steps",
+  "priority": "High",
+  "dueDate": "2030-01-15",
+  "categoryId": 1
+}
+
+###
+@newTaskId = {{createTask.response.body.$.id}}
+
+### Read it -> 200 OK
+GET {{host}}/api/tasks/{{newTaskId}}
+Authorization: Bearer {{aliceToken}}
+
+### Replace it (PUT) -> 200 OK
+PUT {{host}}/api/tasks/{{newTaskId}}
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "Practice the defense twice",
+  "description": "Once alone, once with a friend",
+  "priority": "Medium",
+  "dueDate": "2030-01-16",
+  "categoryId": 1,
+  "isDone": false
+}
+
+### Mark it done (PATCH) -> 200 OK
+PATCH {{host}}/api/tasks/{{newTaskId}}/status
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "isDone": true
+}
+
+### Delete it -> 204 No Content
+DELETE {{host}}/api/tasks/{{newTaskId}}
+Authorization: Bearer {{aliceToken}}
+
+### Read it again -> 404 Not Found
+GET {{host}}/api/tasks/{{newTaskId}}
+Authorization: Bearer {{aliceToken}}
+
+### ===== 6. Validation with incorrect input =====
+
+### Too short title, unknown priority -> 400 Bad Request (DTO attributes)
+POST {{host}}/api/tasks
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "ab",
+  "priority": 7
+}
+
+### Due date in the past -> 400 Bad Request (rule in TaskService)
+POST {{host}}/api/tasks
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "Yesterday's task",
+  "dueDate": "2020-01-01"
+}
+
+### Bob's category (id 4) -> 400 Bad Request (rule in TaskService)
+POST {{host}}/api/tasks
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "title": "Use someone else's category",
+  "categoryId": 4
+}
+
+### Invalid query values -> 400 Bad Request
+GET {{host}}/api/tasks?sortBy=color&pageSize=500
+Authorization: Bearer {{aliceToken}}
+
+### ===== 7. User-specific / owner-specific data =====
+
+### Login as bob
+# @name bobLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "Secret123"
+}
+
+###
+@bobToken = {{bobLogin.response.body.$.token}}
+
+### Bob sees only HIS tasks -> 200 OK
+GET {{host}}/api/tasks
+Authorization: Bearer {{bobToken}}
+
+### Bob tries to read alice's task 1 -> 403 Forbidden
+GET {{host}}/api/tasks/1
+Authorization: Bearer {{bobToken}}
+
+### Bob tries to delete alice's task 1 -> 403 Forbidden
+DELETE {{host}}/api/tasks/1
+Authorization: Bearer {{bobToken}}
+
+### ===== Categories (second CRUD) =====
+
+### Alice's categories with task counts -> 200 OK
+GET {{host}}/api/categories
+Authorization: Bearer {{aliceToken}}
+
+### Duplicate category name -> 409 Conflict
+POST {{host}}/api/categories
+Authorization: Bearer {{aliceToken}}
+Content-Type: application/json
+
+{
+  "name": "School"
+}
+
+### ===== Reports (aggregation) and roles =====
+
+### My statistics -> 200 OK
+GET {{host}}/api/reports/my-summary
+Authorization: Bearer {{aliceToken}}
+
+### Admin report as a normal user -> 403 Forbidden
+GET {{host}}/api/reports/users
+Authorization: Bearer {{aliceToken}}
+
+### Login as admin
+# @name adminLogin
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "Secret123"
+}
+
+###
+@adminToken = {{adminLogin.response.body.$.token}}
+
+### Admin report -> 200 OK
+GET {{host}}/api/reports/users
+Authorization: Bearer {{adminToken}}
