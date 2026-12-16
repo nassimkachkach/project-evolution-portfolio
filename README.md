@@ -476,3 +476,4 @@ yet and the sample ids are 1-15 again. Then `dotnet run`.
 | 15 | Search, filters, sorting, pagination, reports, Admin role, sample data seeder. |
 | 16 | xUnit tests for the services, ownership rules and password hashing. |
 | 17 | SQL queries for the demo, `FinalProject.http` defense requests, README (Final Project done). |
+| 18 | NuGet packages updated to patched versions (fixes a security warning on build). |
